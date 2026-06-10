@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Postes PRFV — Dimensionamento Estrutural</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<div id="tela-login">
+  <div class="login-wrap">
+    <div class="login-deco">
+      <div class="deco-pole"></div>
+      <div class="deco-label">PRFV</div>
+    </div>
+    <div class="login-card">
+      <div class="login-top">
+        <span class="login-logo">⬡</span>
+        <h1>Postes PRFV</h1>
+        <p>Dimensionamento Estrutural</p>
+      </div>
+      <div class="campo-login">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="username" />
+      </div>
+      <div class="campo-login">
+        <label>Senha</label>
+        <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password" />
+      </div>
+      <p id="login-erro" class="login-erro" style="display:none"></p>
+      <button class="btn-entrar" onclick="fazerLogin()">Entrar</button>
+      <p class="login-hint">Demo: <strong>demo@prfv.com</strong> / <strong>123456</strong></p>
+    </div>
+  </div>
+</div>
+
+<div id="tela-app" style="display:none">
+
+  <header class="header">
+    <div class="header-logo">
+      <span class="logo-hex">⬡</span>
+      <span class="logo-txt">Postes PRFV</span>
+    </div>
+    <div class="header-right">
+      <span id="nome-usuario"></span>
+      <button class="btn-sair" onclick="sair()">Sair</button>
+    </div>
+  </header>
+
+  <div class="app-body">
+
+    <!-- COLUNA ESQUERDA: ENTRADAS -->
+    <aside class="col-entradas">
+
+      <div class="entradas-topo">
+        <h2>Dados de entrada</h2>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco-cabec"><span class="bloco-num">1</span><span>Geometria do Poste</span></div>
+        <div class="campo-linha">
+          <label>Altura total <span class="tip" title="Comprimento total do poste, da base ao topo">?</span></label>
+          <div class="campo-in"><input type="number" id="altura" value="10.5" step="0.5" min="1" max="40" /><span class="un">m</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Altura de engastamento <span class="tip" title="Parte enterrada no solo">?</span></label>
+          <div class="campo-in"><input type="number" id="L_emp" value="1.75" step="0.05" min="0.2" /><span class="un">m</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Ø Base — interno <span class="tip" title="Diâmetro interno do poste na base (nível do solo)">?</span></label>
+          <div class="campo-in"><input type="number" id="D_base" value="325" step="5" min="100" max="800" /><span class="un">mm</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Ø Topo — interno <span class="tip" title="Diâmetro interno no topo — diâmetro do mandril">?</span></label>
+          <div class="campo-in"><input type="number" id="D_topo" value="170" step="5" min="50" max="550" /><span class="un">mm</span></div>
+        </div>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco-cabec"><span class="bloco-num">2</span><span>Cargas Aplicadas</span></div>
+        <div class="campo-linha">
+          <label>Carga nominal de flexão (F) <span class="tip" title="Força horizontal no topo. UTE: 300, 600, 1000, 1200, 1500 daN">?</span></label>
+          <div class="campo-in"><input type="number" id="F_nom" value="1200" step="100" min="100" max="5000" /><span class="un">daN</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Coeficiente de Segurança mínimo <span class="tip" title="CS mínimo exigido. Norma UTE: 2,0">?</span></label>
+          <div class="campo-in"><input type="number" id="CS_min" value="2.0" step="0.1" min="1.0" max="5.0" /><span class="un">—</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Flecha máxima admitida <span class="tip" title="Deflexão máxima no topo em % da altura total do poste">?</span></label>
+          <div class="campo-in"><input type="number" id="flecha_max" value="10" step="1" min="1" max="30" /><span class="un">% altura</span></div>
+        </div>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco-cabec"><span class="bloco-num">3</span><span>Parâmetros de Produção</span></div>
+        <div class="campo-linha">
+          <label>Ângulo de bobinamento <span class="tip" title="Ângulo das fibras em relação ao eixo do poste (±θ). Típico: 15°">?</span></label>
+          <div class="campo-in"><input type="number" id="angulo" value="15" step="1" min="5" max="85" /><span class="un">°</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Quantidade de fios <span class="tip" title="Nº de filamentos depositados simultaneamente">?</span></label>
+          <div class="campo-in"><input type="number" id="n_fios" value="50" step="1" min="1" max="500" /><span class="un">fios</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Largura de pente <span class="tip" title="Largura da faixa de fibra depositada por passagem">?</span></label>
+          <div class="campo-in"><input type="number" id="largura_pente" value="150" step="5" min="10" max="500" /><span class="un">mm</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>TEX da fibra <span class="tip" title="Massa linear em g/km. TEX 2200 = 2,2 g/m">?</span></label>
+          <div class="campo-in"><input type="number" id="tex" value="2200" step="100" min="500" max="9600" /><span class="un">g/km</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>% massa fibra <span class="tip" title="Proporção em massa de fibra. Filament winding: ~70%">?</span></label>
+          <div class="campo-in"><input type="number" id="pct_fibra" value="70" step="1" min="30" max="90" /><span class="un">%</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>% massa resina <span class="tip" title="Proporção em massa de resina. Normalmente 100% − % fibra">?</span></label>
+          <div class="campo-in"><input type="number" id="pct_resina" value="30" step="1" min="10" max="70" /><span class="un">%</span></div>
+        </div>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco-cabec"><span class="bloco-num">4</span><span>Propriedades da Fibra</span></div>
+        <div class="campo-linha">
+          <label>Módulo de elasticidade — E<sub>f</sub> <span class="tip" title="E-glass: 72.000–81.400 N/mm²">?</span></label>
+          <div class="campo-in"><input type="number" id="Ef" value="81400" step="100" /><span class="un">N/mm²</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Coef. de Poisson — ν<sub>f</sub> <span class="tip" title="E-glass: tipicamente 0,20">?</span></label>
+          <div class="campo-in"><input type="number" id="nuf" value="0.2" step="0.01" min="0.1" max="0.4" /><span class="un">—</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Densidade — ρ<sub>f</sub> <span class="tip" title="E-glass: 2,54–2,68 g/cm³">?</span></label>
+          <div class="campo-in"><input type="number" id="df" value="2.68" step="0.01" /><span class="un">g/cm³</span></div>
+        </div>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco-cabec"><span class="bloco-num">5</span><span>Propriedades da Resina</span></div>
+        <div class="campo-linha">
+          <label>Módulo de elasticidade — E<sub>r</sub> <span class="tip" title="Poliéster: 3.000–4.000 N/mm²">?</span></label>
+          <div class="campo-in"><input type="number" id="Em" value="3275" step="50" /><span class="un">N/mm²</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Coef. de Poisson — ν<sub>r</sub> <span class="tip" title="Poliéster: tipicamente 0,30">?</span></label>
+          <div class="campo-in"><input type="number" id="num" value="0.3" step="0.01" min="0.1" max="0.5" /><span class="un">—</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Densidade — ρ<sub>r</sub> <span class="tip" title="Poliéster insaturado: 1,10–1,20 g/cm³">?</span></label>
+          <div class="campo-in"><input type="number" id="dm" value="1.1" step="0.01" /><span class="un">g/cm³</span></div>
+        </div>
+      </div>
+
+      <div class="bloco">
+        <div class="bloco-cabec"><span class="bloco-num">6</span><span>Resistências Características</span></div>
+        <div class="bloco-sub">Obtidas em ensaios do composto final (ASTM D638/D790/D695)</div>
+        <div class="campo-linha">
+          <label>Resist. máx. à tração — σ<sub>t</sub> <span class="tip" title="ASTM D638. PRFV: 200–350 MPa">?</span></label>
+          <div class="campo-in"><input type="number" id="sig_t" value="300" step="5" /><span class="un">MPa</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Resist. máx. à flexão — σ<sub>flex</sub> <span class="tip" title="ASTM D790. PRFV: 250–400 MPa">?</span></label>
+          <div class="campo-in"><input type="number" id="sig_f" value="350" step="5" /><span class="un">MPa</span></div>
+        </div>
+        <div class="campo-linha">
+          <label>Resist. máx. à compressão — σ<sub>comp</sub> <span class="tip" title="ASTM D695. PRFV: 200–280 MPa">?</span></label>
+          <div class="campo-in"><input type="number" id="sig_c" value="230" step="5" /><span class="un">MPa</span></div>
+        </div>
+      </div>
+
+      <div class="btn-calc-wrap">
+        <button class="btn-calc" id="btn-calc" onclick="calcular()">▶ Calcular</button>
+      </div>
+
+    </aside>
+
+    <!-- COLUNA DIREITA: RESULTADOS -->
+    <main class="col-resultados" id="col-resultados">
+
+      <div id="estado-vazio" class="estado-vazio">
+        <div class="vazio-polo"></div>
+        <p>Preencha os dados e clique em <strong>Calcular</strong></p>
+      </div>
+
+      <div id="area-res" style="display:none">
+
+        <div id="aviso-geral" class="aviso-geral"></div>
+
+        <!-- Cards sumário -->
+        <div class="cards-sumario">
+          <div class="card-s" id="card-flecha">
+            <div class="card-s-rot">Flecha no topo</div>
+            <div class="card-s-val">—</div>
+            <div class="card-s-sub">—</div>
+          </div>
+          <div class="card-s" id="card-cs">
+            <div class="card-s-rot">CS mínimo</div>
+            <div class="card-s-val">—</div>
+            <div class="card-s-sub">—</div>
+          </div>
+<div class="card-s" id="card-peso">
+            <div class="card-s-rot">Peso final</div>
+            <div class="card-s-val">—</div>
+            <div class="card-s-sub">—</div>
+          </div>
+          <div class="card-s" id="card-fibra">
+            <div class="card-s-rot">Consumo fibra</div>
+            <div class="card-s-val">—</div>
+            <div class="card-s-sub">—</div>
+          </div>
+          <div class="card-s" id="card-resina">
+            <div class="card-s-rot">Consumo resina</div>
+            <div class="card-s-val">—</div>
+            <div class="card-s-sub">—</div>
+          </div>
+          <div class="card-s" id="card-cat">
+            <div class="card-s-rot">Catalisador</div>
+            <div class="card-s-val">—</div>
+            <div class="card-s-sub">—</div>
+          </div>
+        </div>
+
+        <!-- Perfil + curva de deformação -->
+        <div class="sec-titulo">Perfil do poste e curva de deformação</div>
+        <div class="card-graf">
+          <svg id="svg-poste" viewBox="0 0 720 340" width="100%" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+
+        <!-- Tabela -->
+        <div class="sec-titulo">Resultados por segmento</div>
+        <div class="tabela-wrap">
+          <table id="tabela-res">
+            <thead>
+              <tr>
+                <th>Segmento (m)</th>
+                <th>Nº hélices</th>
+                <th>Nº camadas</th>
+                <th>Espessura (mm)</th>
+                <th>CS real</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-res"></tbody>
+          </table>
+        </div>
+
+        <div class="pdf-wrap">
+          <button class="btn-pdf" onclick="gerarPDF()">⬇ Baixar relatório PDF</button>
+        </div>
+
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script src="calculo.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
